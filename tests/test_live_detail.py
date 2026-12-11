@@ -23,11 +23,7 @@ async def test_fd_book_ebook_and_audiobook(client):
         and data["final_price"] <= data.get("price", data["final_price"])
     )
     assert (
-        data["pages"]
-        and data["file_size"]
-        and data["category_id"]
-        and data["description"]
-        and data["reviews_count"] > 0
+        data["pages"] and data["file_size"] and data["categories"] and data["description"] and data["reviews_count"] > 0
     )
     assert set(data["rating_distribution_pct"]) == {"1", "2", "3", "4", "5"}
     audio = await _popular_book(client, "audio")

@@ -195,7 +195,7 @@ async def fd_search(
 ) -> dict[str, Any]:
     """Search ebooks and audiobooks by title, author or keyword; cards with price (Toman), rating, authors.
 
-    Use first for "find the book X" / "how much is X". Then fd_book.
+    Use first for "find the book X" / "how much is X". Then fd_book. Price sorts order each returned batch.
     """
     _check_range(min_price, max_price)
     params: dict[str, Any] = {"query": query, "order": SEARCH_SORTS[sort], "size": limit}
@@ -207,9 +207,12 @@ async def fd_search(
         rows = result(data) or []
         return [i for c in rows for i in c.get("items") or []], (data.get("data") or {}).get("total")
 
-    return await _scan(
+    out = await _scan(
         fetch, page=page, limit=limit, min_price=min_price, max_price=max_price, free=free_only, plus=plus_only
     )
+    if sort in ("cheapest", "most_expensive"):
+        out["books"].sort(key=lambda book: book["final_price"], reverse=sort == "most_expensive")
+    return out
 
 
 async def _category_id(category: str, kind: str) -> int:

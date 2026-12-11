@@ -9,7 +9,10 @@ LIST = "/flex/list/book"
 
 
 async def test_fd_search_cards_prices_and_params(client, api):
-    api[SEARCH] = fixture("search_list.json")
+    response = fixture("search_list.json")
+    items = response["data"]["result"][0]["items"]
+    items.insert(0, items.pop())  # Fidibo can pin a higher-priced match before the sorted cards.
+    api[SEARCH] = response
     out = (await client.call_tool("fd_search", {"query": "شازده کوچولو", "sort": "cheapest"})).structured_content
     assert api.params() == {"query": "شازده کوچولو", "order": "LOWEST_PRICE", "size": "10", "page": "1"}
     assert out["count"] == 6 and out["next_page"] is None
